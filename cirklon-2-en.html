@@ -344,6 +344,54 @@ details[hidden] + .personal-notes, .personal-notes:empty { display:none; }
 }
 .progress-matched-tone, .progress-matched-tone :is(.term-menu, .term-setting) { color:var(--progress-heading-color)!important; }
 
+.search-results { margin:0 0 1rem; padding:.7rem 1rem; background:var(--surface); border:1px solid var(--stroke); border-radius:7px; }
+.search-results h2 { margin:.3rem 0; font-size:.95rem; }
+.search-results ul { list-style:none; margin:0 0 .7rem; padding:0; }
+.search-results li { padding:.28rem 0; }
+.search-results small { display:block; font-size:.8rem; color:#46534e; }
+.search-results mark { background:#ffe78d; color:#241d09; border-radius:2px; padding:0 .06em; }
+.learning-view-filter { display:flex; flex-wrap:wrap; align-items:center; gap:5px 10px; margin:0 0 12px; }
+.learning-view-filter label { font-size:.88rem; font-weight:650; }
+.learning-view-filter select {
+  max-width:100%;
+  padding:4px 8px;
+  border:1px solid #b9c9b8;
+  border-radius:5px;
+  background:var(--surface);
+  color:var(--ink);
+  font:inherit;
+  font-size:.84rem;
+}
+.learning-view-filter select:has(option:checked:not([value="all"])) {
+  background:#e2eadf;
+  border-color:#698b69;
+}
+.search #search-scope, #pin-search, #unpin-search {
+  border:1px solid #b9c9b8;
+  border-radius:4px;
+  background:white;
+  color:var(--ink);
+  font:inherit;
+  font-size:.8rem;
+  padding:4px 6px;
+}
+#pin-search, #unpin-search { cursor:pointer; white-space:nowrap; }
+.toolbar #pinned-search { min-height:0; gap:8px; padding-bottom:6px; font-size:.83rem; }
+#pinned-search-link { color:#214e38; font-weight:650; overflow-wrap:anywhere; min-width:0; max-height:2.7em; overflow:auto; }
+html:has(#pinned-search:not([hidden])) { scroll-padding-top:127px; }
+html:has(#pinned-search:not([hidden])) .sidebar { top:113px; max-height:calc(100vh - 129px); }
+@media(max-width:980px) {
+  .toolbar .frame { flex-wrap:wrap; gap:5px 12px; padding-top:5px; padding-bottom:5px; }
+  .toolbar .search { flex:1 0 100%; }
+  html:has(#pinned-search:not([hidden])) { scroll-padding-top:158px; }
+  html:has(#pinned-search:not([hidden])) .sidebar { top:140px; max-height:calc(100vh - 155px); }
+}
+@media(max-width:700px) {
+  .search { gap:5px; }
+  .search svg { display:none; }
+  html:has(#pinned-search:not([hidden])) .sidebar { max-height:none; }
+}
+
 </style>
 </head>
 <body id="top">
@@ -360,11 +408,22 @@ details[hidden] + .personal-notes, .personal-notes:empty { display:none; }
       <input id="query" type="search" autocomplete="off" placeholder="Search, e.g. Bar Follow, FTS, Rnd mask" aria-label="Search shortcuts and reference">
       <kbd aria-hidden="true">/</kbd>
       <button class="reset" id="reset-search" type="button" aria-label="Clear search and control filter" hidden>×</button>
+      <select id="search-scope" aria-label="Search scope">
+        <option value="all">Everything</option>
+        <option value="headings">Sections</option>
+        <option value="commands">Commands</option>
+        <option value="details">Details</option>
+      </select>
+      <button id="pin-search" type="submit">Pin results</button>
     </form>
     <a class="jump" href="#shortcuts">Shortcuts</a>
     <a class="jump" href="#reference">Reference</a>
     <a class="jump learning-jump" href="#lernstand">Learning Log</a>
     <button class="close-details" id="close-details" type="button">Collapse details</button>
+  </div>
+  <div class="frame" id="pinned-search" hidden>
+    <a href="#search-status" id="pinned-search-link"><span id="pinned-search-label" role="status"></span></a>
+    <button id="unpin-search" type="button">Unpin</button>
   </div>
 </div>
 <div class="frame wrap">
@@ -407,13 +466,25 @@ details[hidden] + .personal-notes, .personal-notes:empty { display:none; }
     <p><code>+</code> means use the controls together, usually by holding the first key. <code>→</code> means perform the actions in order. <code>ENTER</code> means press <code>VALUE</code>. For <code>ROW</code> and <code>BAR</code>, follow the indicated press or turn gesture.</p>
     <p><code>E6</code> means encoder 6. <code>Step key 6</code> is the key below it. In Play Mode they are track keys and track encoders. <code>A</code> and <code>B</code> are absolute knobs. <code>FILL/X</code>, <code>SOLO/SKIP</code> and <code>NEXT/TIE</code> are alternate labels on three physical keys. <code>GANG</code> edits groups of steps, notes or tracks.</p>
     <p>R is ROW, B with a thick or dashed border is BAR, V is VALUE and E is ENTER. Plain A and B are the two knobs. A number in a square is a step key. A number in a circle is a step encoder. A thick border means press or hold. A dashed border means turn.</p>
-    <p>Open a row for conditions, manual page numbers and older variants. Press <kbd>/</kbd> to focus search and <kbd>Esc</kbd> to clear it.</p>
+    <p>Open a row for conditions, manual page numbers and older variants. Press <kbd>/</kbd> to focus search, <kbd>Esc</kbd> to clear the field and <kbd>Enter</kbd> to pin the results.</p>
   </details>
   <details class="index" id="key-index">
     <summary>Filter by control</summary>
     <div class="control-list" id="controls" aria-label="Controls in front-panel order"><div class="filter-scroll"><div class="filter-top"><div class="filter-section panel-left-stack" role="group" aria-label="Left · vertical"><div class="filter-row"><button type="button" class="key-filter" value="k8" aria-pressed="false" aria-label="FILL / X"><span class="term term-key tone-fill panel-left" style="color:#fff;background-color:#1d335f;border:1px solid #1d335f;border-radius:4px;padding:0 .32em;font-weight:700">FILL / X</span></button></div><div class="filter-row"><button type="button" class="key-filter" value="k9" aria-pressed="false" aria-label="SOLO / SKIP"><span class="term term-key tone-solo panel-left" style="color:#fff;background-color:#566318;border:1px solid #566318;border-radius:4px;padding:0 .32em;font-weight:700">SOLO / SKIP</span></button></div><div class="filter-row"><button type="button" class="key-filter" value="k10" aria-pressed="false" aria-label="NEXT / TIE"><span class="term term-key tone-next panel-left" style="color:#fff;background-color:#793042;border:1px solid #793042;border-radius:4px;padding:0 .32em;font-weight:700">NEXT / TIE</span></button></div></div><div class="filter-section panel-left-pair" role="group" aria-label="Left · horizontal"><div class="filter-row"><button type="button" class="key-filter" value="k7" aria-pressed="false" aria-label="SHIFT"><span class="term term-key tone-neutral panel-transport" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">SHIFT</span></button><button type="button" class="key-filter" value="k0" aria-pressed="false" aria-label="STOP"><span class="term term-key tone-stop panel-transport" style="color:#fff;background-color:#2355a0;border:1px solid #2355a0;border-radius:4px;padding:0 .32em;font-weight:700">STOP</span></button><button type="button" class="key-filter" value="k1" aria-pressed="false" aria-label="RUN"><span class="term term-key tone-run panel-transport" style="color:#fff;background-color:#17623b;border:1px solid #17623b;border-radius:4px;padding:0 .32em;font-weight:700">RUN</span></button><button type="button" class="key-filter" value="k2" aria-pressed="false" aria-label="RECORD"><span class="term term-key tone-record panel-transport" style="color:#fff;background-color:#ac2532;border:1px solid #ac2532;border-radius:4px;padding:0 .32em;font-weight:700">RECORD</span></button></div><div class="filter-row"><button type="button" class="key-filter" value="k3" aria-pressed="false" aria-label="SONG"><span class="term term-key tone-song panel-transport" style="color:#fff;background-color:#765900;border:1px solid #765900;border-radius:4px;padding:0 .32em;font-weight:700">SONG</span></button><button type="button" class="key-filter" value="k4" aria-pressed="false" aria-label="SCENE"><span class="term term-key tone-scene panel-transport" style="color:#fff;background-color:#673ea3;border:1px solid #673ea3;border-radius:4px;padding:0 .32em;font-weight:700">SCENE</span></button><button type="button" class="key-filter" value="k5" aria-pressed="false" aria-label="TRACK"><span class="term term-key tone-track panel-transport" style="color:#fff;background-color:#00647b;border:1px solid #00647b;border-radius:4px;padding:0 .32em;font-weight:700">TRACK</span></button><button type="button" class="key-filter" value="k6" aria-pressed="false" aria-label="PATTERN"><span class="term term-key tone-pattern panel-transport" style="color:#fff;background-color:#a64b0d;border:1px solid #a64b0d;border-radius:4px;padding:0 .32em;font-weight:700">PATTERN</span></button></div></div><div class="filter-section panel-right-pair" role="group" aria-label="Right"><div class="filter-row"><button type="button" class="key-filter" value="k12" aria-pressed="false" aria-label="SAVE"><span class="term term-key tone-save panel-right" style="color:#fff;background-color:#784631;border:1px solid #784631;border-radius:4px;padding:0 .32em;font-weight:700">SAVE</span></button><button type="button" class="key-filter" value="k13" aria-pressed="false" aria-label="LAST"><span class="term term-key tone-last panel-right" style="color:#fff;background-color:#10665c;border:1px solid #10665c;border-radius:4px;padding:0 .32em;font-weight:700">LAST</span></button><button type="button" class="key-filter" value="k14" aria-pressed="false" aria-label="SCULPT"><span class="term term-key tone-sculpt panel-right" style="color:#fff;background-color:#96396f;border:1px solid #96396f;border-radius:4px;padding:0 .32em;font-weight:700">SCULPT</span></button></div><div class="filter-row"><button type="button" class="key-filter" value="k11" aria-pressed="false" aria-label="MENU"><span class="term term-key tone-neutral panel-right" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">MENU</span></button><button type="button" class="key-filter" value="k15" aria-pressed="false" aria-label="COPY"><span class="term term-key tone-copy panel-right" style="color:#fff;background-color:#4957a2;border:1px solid #4957a2;border-radius:4px;padding:0 .32em;font-weight:700">COPY</span></button><button type="button" class="key-filter" value="k16" aria-pressed="false" aria-label="DELETE"><span class="term term-key tone-delete panel-right" style="color:#621d2c;background-color:#f7c0c6;border:1px solid #922b41;border-radius:4px;padding:0 .32em;font-weight:700">DELETE</span></button><button type="button" class="key-filter" value="k17" aria-pressed="false" aria-label="INSERT"><span class="term term-key tone-insert panel-right" style="color:#13502c;background-color:#b7e5cd;border:1px solid #227344;border-radius:4px;padding:0 .32em;font-weight:700">INSERT</span></button></div></div><div class="filter-section filter-gang"><button type="button" class="key-filter" value="k18" aria-pressed="false" aria-label="GANG"><span class="term term-key tone-gang panel-right" style="color:#fff;background-color:#8d3c88;border:1px solid #8d3c88;border-radius:4px;padding:0 .32em;font-weight:700">GANG</span></button></div></div></div><div class="filter-scroll"><div class="filter-section numbered-step"><span>Step key 1–16</span><div class="numbered-strip"><button type="button" class="key-filter" value="step-1" aria-pressed="false" aria-label="Step key 1"><span class="term term-key tone-neutral panel-encoder" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">1</span></button><button type="button" class="key-filter" value="step-2" aria-pressed="false" aria-label="Step key 2"><span class="term term-key tone-neutral panel-encoder" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">2</span></button><button type="button" class="key-filter" value="step-3" aria-pressed="false" aria-label="Step key 3"><span class="term term-key tone-neutral panel-encoder" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">3</span></button><button type="button" class="key-filter" value="step-4" aria-pressed="false" aria-label="Step key 4"><span class="term term-key tone-neutral panel-encoder" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">4</span></button><button type="button" class="key-filter" value="step-5" aria-pressed="false" aria-label="Step key 5"><span class="term term-key tone-neutral panel-encoder" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">5</span></button><button type="button" class="key-filter" value="step-6" aria-pressed="false" aria-label="Step key 6"><span class="term term-key tone-neutral panel-encoder" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">6</span></button><button type="button" class="key-filter" value="step-7" aria-pressed="false" aria-label="Step key 7"><span class="term term-key tone-neutral panel-encoder" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">7</span></button><button type="button" class="key-filter" value="step-8" aria-pressed="false" aria-label="Step key 8"><span class="term term-key tone-neutral panel-encoder" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">8</span></button><button type="button" class="key-filter" value="step-9" aria-pressed="false" aria-label="Step key 9"><span class="term term-key tone-neutral panel-encoder" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">9</span></button><button type="button" class="key-filter" value="step-10" aria-pressed="false" aria-label="Step key 10"><span class="term term-key tone-neutral panel-encoder" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">10</span></button><button type="button" class="key-filter" value="step-11" aria-pressed="false" aria-label="Step key 11"><span class="term term-key tone-neutral panel-encoder" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">11</span></button><button type="button" class="key-filter" value="step-12" aria-pressed="false" aria-label="Step key 12"><span class="term term-key tone-neutral panel-encoder" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">12</span></button><button type="button" class="key-filter" value="step-13" aria-pressed="false" aria-label="Step key 13"><span class="term term-key tone-neutral panel-encoder" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">13</span></button><button type="button" class="key-filter" value="step-14" aria-pressed="false" aria-label="Step key 14"><span class="term term-key tone-neutral panel-encoder" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">14</span></button><button type="button" class="key-filter" value="step-15" aria-pressed="false" aria-label="Step key 15"><span class="term term-key tone-neutral panel-encoder" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">15</span></button><button type="button" class="key-filter" value="step-16" aria-pressed="false" aria-label="Step key 16"><span class="term term-key tone-neutral panel-encoder" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">16</span></button></div></div></div><div class="filter-scroll"><div class="filter-section numbered-encoder"><span>Step encoder 1–16</span><div class="numbered-strip"><button type="button" class="key-filter" value="encoder-1" aria-pressed="false" aria-label="Step encoder 1"><span class="term term-key tone-neutral panel-encoder" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">1</span></button><button type="button" class="key-filter" value="encoder-2" aria-pressed="false" aria-label="Step encoder 2"><span class="term term-key tone-neutral panel-encoder" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">2</span></button><button type="button" class="key-filter" value="encoder-3" aria-pressed="false" aria-label="Step encoder 3"><span class="term term-key tone-neutral panel-encoder" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">3</span></button><button type="button" class="key-filter" value="encoder-4" aria-pressed="false" aria-label="Step encoder 4"><span class="term term-key tone-neutral panel-encoder" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">4</span></button><button type="button" class="key-filter" value="encoder-5" aria-pressed="false" aria-label="Step encoder 5"><span class="term term-key tone-neutral panel-encoder" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">5</span></button><button type="button" class="key-filter" value="encoder-6" aria-pressed="false" aria-label="Step encoder 6"><span class="term term-key tone-neutral panel-encoder" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">6</span></button><button type="button" class="key-filter" value="encoder-7" aria-pressed="false" aria-label="Step encoder 7"><span class="term term-key tone-neutral panel-encoder" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">7</span></button><button type="button" class="key-filter" value="encoder-8" aria-pressed="false" aria-label="Step encoder 8"><span class="term term-key tone-neutral panel-encoder" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">8</span></button><button type="button" class="key-filter" value="encoder-9" aria-pressed="false" aria-label="Step encoder 9"><span class="term term-key tone-neutral panel-encoder" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">9</span></button><button type="button" class="key-filter" value="encoder-10" aria-pressed="false" aria-label="Step encoder 10"><span class="term term-key tone-neutral panel-encoder" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">10</span></button><button type="button" class="key-filter" value="encoder-11" aria-pressed="false" aria-label="Step encoder 11"><span class="term term-key tone-neutral panel-encoder" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">11</span></button><button type="button" class="key-filter" value="encoder-12" aria-pressed="false" aria-label="Step encoder 12"><span class="term term-key tone-neutral panel-encoder" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">12</span></button><button type="button" class="key-filter" value="encoder-13" aria-pressed="false" aria-label="Step encoder 13"><span class="term term-key tone-neutral panel-encoder" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">13</span></button><button type="button" class="key-filter" value="encoder-14" aria-pressed="false" aria-label="Step encoder 14"><span class="term term-key tone-neutral panel-encoder" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">14</span></button><button type="button" class="key-filter" value="encoder-15" aria-pressed="false" aria-label="Step encoder 15"><span class="term term-key tone-neutral panel-encoder" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">15</span></button><button type="button" class="key-filter" value="encoder-16" aria-pressed="false" aria-label="Step encoder 16"><span class="term term-key tone-neutral panel-encoder" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">16</span></button></div></div></div><div class="filter-section"><span>Other encoders and knobs</span><div class="filter-row round-knobs"><button type="button" class="key-filter" value="k19" aria-pressed="false" aria-label="ROW"><span class="knob-number" aria-hidden="true">1</span><span class="term term-key tone-neutral panel-encoder" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">ROW</span></button><button type="button" class="key-filter" value="k23" aria-pressed="false" aria-label="VALUE / ENTER"><span class="knob-number" aria-hidden="true">2</span><span class="term term-key tone-neutral panel-encoder" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">V–E</span></button><button type="button" class="key-filter" value="k20" aria-pressed="false" aria-label="BAR"><span class="knob-number" aria-hidden="true">3</span><span class="term term-key tone-neutral panel-encoder" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">BAR</span></button><button type="button" class="key-filter" value="k21" aria-pressed="false" aria-label="A"><span class="knob-number" aria-hidden="true">4</span><span class="term term-key tone-neutral panel-encoder" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">A</span></button><button type="button" class="key-filter" value="k22" aria-pressed="false" aria-label="B"><span class="knob-number" aria-hidden="true">5</span><span class="term term-key tone-neutral panel-encoder" style="color:#333a42;background-color:#e7e9eb;border:1px solid #9da3ab;border-radius:4px;padding:0 .32em;font-weight:700">B</span></button></div></div></div>
   </details>
+  <div class="learning-view-filter">
+    <label for="learning-view-filter">Learning filter</label>
+    <select id="learning-view-filter">
+      <option value="all">Show everything</option>
+      <option value="hide-known">✓ Hide known items</option>
+      <option value="failed">× Try again</option>
+      <option value="favorite">★ Favourites only</option>
+      <option value="success">✓ Works only</option>
+      <option value="untested">Untested</option>
+    </select>
+  </div>
   <div class="status" id="search-status" role="status" hidden></div>
+  <section id="search-results" class="search-results" hidden></section>
   <noscript><p class="no-script">Open sections and details directly. Search and control filtering require JavaScript.</p></noscript>
   <section class="mode" id="play" aria-labelledby="play-heading">
 <div class="mode-title"><h2 id="play-heading"><span class="term term-menu tone-song" style="color:#765900;font-weight:700">SONG</span> / <span class="term term-menu tone-scene" style="color:#673ea3;font-weight:700">SCENE</span> / <span class="term term-menu tone-track" style="color:#00647b;font-weight:700">TRACK</span></h2><p>Shared controls in <span class="term term-menu tone-run" style="color:#17623b;font-weight:700">Play Mode</span></p></div>
@@ -1046,38 +1117,89 @@ details[hidden] + .personal-notes, .personal-notes:empty { display:none; }
   const cards = [...reference.querySelectorAll(':scope > .reference-item')];
   const status = document.getElementById('search-status');
   const reset = document.getElementById('reset-search');
+  const scope = document.getElementById('search-scope');
+  const learningFilter = document.getElementById('learning-view-filter');
+  const pinnedBanner = document.getElementById('pinned-search');
+  const pinnedLabel = document.getElementById('pinned-search-label');
+  const pin = document.getElementById('pin-search');
+  const unpin = document.getElementById('unpin-search');
   const originalOpen = new Map();
   let selectedControl = '';
+  let pinnedQuery = '';
+  let reading = null;
+  let markFor = () => undefined;
 
-  function normalize(value) {
-    return value.toLocaleLowerCase('en')
-      .normalize('NFD')
-      .replace(/\p{Diacritic}/gu, '')
-      .replace(/ß/g, 'ss')
-      .replace(/\+/g, ' ')
-      .replace(/(?<=\p{L})-(?=\p{L})/gu, ' ')
-      .replace(/[–—−]/g, '-')
-      .replace(/[♯]/g, '#');
+  const learningActive = () => learningFilter.value !== 'all';
+  function matchesLearning(id) {
+    const mark = markFor(id);
+    switch (learningFilter.value) {
+      case 'hide-known': return mark?.result !== 'success';
+      case 'untested': return !mark?.result;
+      case 'favorite': return Boolean(mark?.favorite);
+      case 'failed':
+      case 'success': return mark?.result === learningFilter.value;
+      default: return true;
+    }
   }
 
-  function searchable(node) {
-    return normalize(node.textContent.replace(/\s+/gu, ' '));
+  const synonyms = new Map([
+    'scene szene scenes szenen', 'song songs lied', 'track tracks spur spuren',
+    'pattern patterns muster', 'bar bars takt takte takten takts',
+    'step steps schritt schritte', 'key keys taste tasten', 'row rows zeile zeilen reihe reihen',
+    'encoder encoders drehgeber', 'knob knobs regler drehregler', 'length länge laenge',
+    'velocity velo anschlagstärke anschlagstaerke', 'pitch tonhöhe tonhoehe', 'transpose transposition transponieren',
+    'delay verzögerung verzoegerung', 'direction richtung', 'record recording aufnahme',
+    'playback wiedergabe', 'mute muting stumm stummschalten', 'loop loops schleife schleifen',
+    'clock taktgeber', 'sync synchronisation synchronisierung', 'quantise quantize quantisation quantisierung',
+    'save speichern', 'load laden', 'delete löschen loeschen', 'copy kopieren',
+    'insert einfügen einfuegen', 'press drücken druecken', 'turn drehen', 'hold halten',
+    'instrument instruments instrumente', 'channel channels kanal kanäle kanaele',
+    'output outputs ausgang ausgänge ausgaenge', 'input inputs eingang eingänge eingaenge',
+    'setting settings einstellung einstellungen', 'list liste', 'view ansicht', 'reference nachschlagen',
+    'setup konfiguration configuration', 'storage speicher', 'backup sicherung',
+    'accumulator accumulators akkumulator akkumulatoren', 'randomise randomize zufall',
+    'favourite favourites favorite favorites favorit favoriten',
+  ].flatMap(family => {
+    const [canonical, ...aliases] = family.split(' ');
+    return aliases.map(alias => [normalise(alias), canonical]);
+  }));
+  function normalise(value) {
+    return value.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/ß/g, 'ss');
   }
 
-  function matches(text, terms) {
-    return terms.every(term => text.includes(term));
+  function words(value) {
+    return [...value.matchAll(/[\p{L}\p{N}]+%?/gu)].map(match => {
+      const spelling = normalise(match[0]);
+      return {word: synonyms.get(spelling) || spelling, index: match.index, size: match[0].length};
+    });
   }
 
+  function field(text = '') {
+    text = text.replace(/\s+/gu, ' ').trim();
+    const tokens = words(text).map(({word}) => word);
+    return {text, tokens, set: new Set(tokens)};
+  }
+
+  const searchable = node => field(node?.textContent);
+  const matches = (entry, terms) => terms.every(term => entry.set.has(term));
+  const combine = (...fields) => field(fields.map(part => part.text).join(' '));
+  const intersects = (entry, terms) => terms.some(term => entry.set.has(term));
+
+  const modeTitles = new Map(modes.map(mode => [mode, searchable(mode.querySelector('.mode-title h2'))]));
+  const groupTitles = new Map(groups.map(group => [group, searchable(group.querySelector('h3'))]));
   const commandData = new Map(groups.map(group => [
     group,
-    [...group.querySelectorAll('.cmd')].map(node => ({
-      node,
-      text: searchable(node)
-        + ' ' + searchable(group.querySelector('h3'))
-        + ' ' + searchable(group.closest('.mode').querySelector('.mode-title'))
-        + ' ' + (node.dataset.aliases || ''),
-      controls: (node.dataset.controls || '').split(' ')
-    }))
+    [...group.querySelectorAll('.cmd')].map(node => {
+      const gesture = searchable(node.querySelector('.gesture'));
+      const action = searchable(node.querySelector('.action'));
+      return {
+        node, gesture, action,
+        title: combine(gesture, action),
+        detail: searchable(node.querySelector('.detail')),
+        // Search the controls as written as well as common bilingual terms.
+        controls: (node.dataset.controls || '').split(' ')
+      };
+    }),
   ]));
 
   const lookupData = cards.map(card => ({
@@ -1087,10 +1209,64 @@ details[hidden] + .personal-notes, .personal-notes:empty { display:none; }
       group,
       title: searchable(group.querySelector('summary')),
       context: searchable(group.querySelector('.ref-body > p')),
-      rows: [...group.querySelectorAll('tbody tr')].map(row => ({row, text: searchable(row)}))
+      rows: [...group.querySelectorAll('tbody tr')].map(row => ({row, text: searchable(row)})),
     })),
-    text: searchable(card)
+    details: [...card.querySelectorAll('.ref-body > p, .ref-body h4, tbody tr')]
+      .filter(node => !node.closest('.aux-group')).map(searchable),
   }));
+  const resultPanel = document.getElementById('search-results');
+  const resultLabels = ['Main sections', 'Subsections', 'Commands', 'Details'];
+  const resultScopes = ['headings', 'headings', 'commands', 'details'];
+  const hit = (target, title, score = 0, snippet = '') => ({id:target.id, title, score, snippet});
+
+  function matchedText(node, value, terms) {
+    let end = 0;
+    for (const token of words(value)) {
+      if (!terms.includes(token.word)) continue;
+      node.append(value.slice(end, token.index));
+      const mark = document.createElement('mark');
+      mark.textContent = value.slice(token.index, token.index + token.size);
+      node.append(mark);
+      end = token.index + token.size;
+    }
+    node.append(value.slice(end));
+  }
+
+  function excerpt(value, terms) {
+    const first = words(value).find(token => terms.includes(token.word));
+    const offset = first?.index || 0;
+    const start = offset > 72 ? value.lastIndexOf(' ', offset - 55) + 1 : 0;
+    const end = Math.min(value.length, Math.max(start + 150, offset + 55));
+    return (start ? '…' : '') + value.slice(start, end).trim() + (end < value.length ? '…' : '');
+  }
+
+  function renderResults(tiers, terms) {
+    resultPanel.replaceChildren();
+    resultPanel.hidden = !terms.length || tiers.every(tier => !tier.length);
+    if (resultPanel.hidden) return;
+    tiers.forEach((hits, index) => {
+      if (!hits.length) return;
+      const title = document.createElement('h2');
+      title.textContent = resultLabels[index];
+      const list = document.createElement('ul');
+      hits.sort((a, b) => b.score - a.score);
+      for (const result of hits) {
+        const node = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = '#' + result.id;
+        if (index < 2) link.dataset.searchHeading = '';
+        matchedText(link, result.title, terms);
+        node.append(link);
+        if (result.snippet) {
+          const snippet = document.createElement('small');
+          matchedText(snippet, excerpt(result.snippet, terms), terms);
+          node.append(snippet);
+        }
+        list.append(node);
+      }
+      resultPanel.append(title, list);
+    });
+  }
 
   function showWhileSearching(node) {
     if (!originalOpen.has(node)) originalOpen.set(node, node.open);
@@ -1103,54 +1279,134 @@ details[hidden] + .personal-notes, .personal-notes:empty { display:none; }
   }
 
   function applyFilters() {
-    const terms = normalize(search.value).trim().split(/\s+/u).filter(term => term && term !== '+');
+    const terms = [...new Set(words(pinnedQuery || search.value).map(({word}) => word))];
+    const active = terms.length > 0;
+    const byLearning = learningActive();
+    const tiers = [[], [], [], []];
+    const eligibleModes = new Set();
     let commandHits = 0;
     let referenceHits = 0;
+    let referenceCount = 0;
     groups.forEach(group => {
-      const entries = commandData.get(group);
+      const title = groupTitles.get(group);
+      const modeNode = group.closest('.mode');
+      const mode = modeTitles.get(modeNode);
+      const scope = combine(mode, title);
+      const headingHit = active && !selectedControl && matches(scope, terms) && intersects(title, terms);
+      let eligible = false;
       let visible = 0;
-      entries.forEach(({node, text, controls}) => {
-        node.hidden = !matches(text, terms) || Boolean(selectedControl && !controls.includes(selectedControl));
-        if (!node.hidden) visible++;
-      });
+      for (const entry of commandData.get(group)) {
+        if (!matchesLearning(entry.node.id) || (selectedControl && !entry.controls.includes(selectedControl))) {
+          entry.node.hidden = true;
+          continue;
+        }
+        eligible = true;
+        const direct = active && matches(entry.title, terms);
+        const scoped = active && !matches(scope, terms) && matches(combine(scope, entry.title), terms);
+        const details = active && !matches(scope, terms) && matches(combine(scope, entry.title, entry.detail), terms);
+        const matchesEntry = direct || scoped || details;
+        entry.node.hidden = active && !matchesEntry && !(byLearning && matches(scope, terms));
+        if (entry.node.hidden) continue;
+        visible++;
+        if (matchesEntry) {
+          const pattern = terms.join(' ');
+          const score = entry.gesture.tokens.join(' ') === pattern ? 30 :
+            matches(entry.gesture, terms) ? 20 : direct ? 10 : 0;
+          tiers[direct || scoped ? 2 : 3].push(hit(entry.node,
+            [entry.gesture.text, entry.action.text].filter(Boolean).join(' · '), score,
+            direct ? '' : scoped ? scope.text : entry.detail.text));
+        }
+      }
+      if (eligible) eligibleModes.add(modeNode);
+      if (headingHit && (!byLearning || eligible)) {
+        tiers[1].push(hit(group, title.text, matches(title, terms) ? 10 : 0, mode.text));
+      }
       group.hidden = visible === 0;
       commandHits += visible;
     });
-    modes.forEach(mode => { mode.hidden = !mode.querySelector('.group:not([hidden])'); });
+    for (const mode of modes) {
+      mode.hidden = !mode.querySelector('.group:not([hidden])');
+      const title = modeTitles.get(mode);
+      if (active && !selectedControl && (!byLearning || eligibleModes.has(mode)) && matches(title, terms)) {
+        const exact = title.tokens.join(' ') === terms.join(' ');
+        tiers[0].push(hit(mode, title.text, exact ? 10 : 0));
+      }
+    }
 
     restoreReference();
-    lookupData.forEach(({card, title, nested, text}) => {
-      const titleMatches = matches(title, terms);
-      let hit = !selectedControl && matches(text, terms);
-      if (nested.length) {
-        let any = false;
-        nested.forEach(({group, title: groupTitle, context, rows}) => {
-          const groupMatches = titleMatches || matches(groupTitle, terms);
-          const jointContext = title + ' ' + groupTitle + ' ' + context;
-          let rowMatches = false;
-          rows.forEach(({row, text}) => {
-            row.hidden = !(groupMatches || matches(jointContext + ' ' + text, terms));
-            rowMatches ||= !row.hidden;
-          });
-          group.hidden = !rowMatches;
-          any ||= rowMatches;
-          if (!selectedControl && terms.length && rowMatches && !titleMatches) showWhileSearching(group);
-        });
-        hit = !selectedControl && (titleMatches || any || matches(text, terms));
+    for (const {card, title, nested, details} of lookupData) {
+      const cardEligible = !selectedControl && matchesLearning(card.id);
+      const titleMatch = active && matches(title, terms);
+      const titleHit = cardEligible && titleMatch;
+      if (titleHit) tiers[1].push(hit(card, title.text, 10));
+      const detailHit = active && cardEligible && !titleHit &&
+        details.find(part => matches(combine(title, part), terms));
+      if (detailHit) tiers[3].push(hit(card, title.text, 0, detailHit.text));
+      let nestedHit = false;
+      for (const {group, title:groupTitle, context, rows} of nested) {
+        const eligible = !selectedControl && matchesLearning(group.id);
+        if (!eligible) {
+          group.hidden = true;
+          continue;
+        }
+        const scope = combine(title, groupTitle);
+        const headingHit = active && matches(scope, terms) && intersects(groupTitle, terms);
+        const contextHit = byLearning && titleMatch && !cardEligible;
+        if (headingHit || contextHit) {
+          tiers[1].push(hit(group, groupTitle.text, matches(groupTitle, terms) ? 10 : 0, title.text));
+        }
+        let first = null;
+        for (const {row, text} of rows) {
+          const rowHit = active && matches(combine(scope, text), terms) &&
+            (matches(text, terms) || !matches(scope, terms));
+          row.hidden = active && !titleHit && !headingHit && !contextHit && !rowHit;
+          if (rowHit && !first) first = text.text;
+        }
+        const noteHit = active && matches(combine(scope, context), terms) && !matches(scope, terms);
+        if (first || noteHit) tiers[3].push(hit(group, groupTitle.text, 0, first || context.text));
+        const showGroup = !active || titleHit || headingHit || contextHit || first || noteHit;
+        group.hidden = !showGroup;
+        if (showGroup) {
+          nestedHit = true;
+          referenceCount++;
+          if (active && (first || noteHit || headingHit)) showWhileSearching(group);
+        }
       }
-      card.hidden = !hit;
-      if (hit && terms.length) {
-        showWhileSearching(card);
+      const ownHit = cardEligible && (!active || titleHit || detailHit);
+      const hitCard = Boolean(ownHit || nestedHit);
+      card.hidden = !hitCard;
+      if (hitCard) {
+        if (ownHit) referenceCount++;
+        if (active || (byLearning && nestedHit && !ownHit)) showWhileSearching(card);
         referenceHits++;
       }
-    });
-    reference.hidden = Boolean(selectedControl) || (terms.length > 0 && referenceHits === 0);
-    reset.hidden = !selectedControl && !search.value;
-    status.hidden = !selectedControl && terms.length === 0;
-    status.textContent = commandHits === 0 && referenceHits === 0
-      ? 'No results. Try a different search or clear the control filter.'
-      : commandHits + ' shortcuts'
-        + (referenceHits ? ' · ' + referenceHits + ' reference matches' : '');
+    }
+    reference.hidden = referenceHits === 0;
+    updateSearchControls();
+    status.hidden = !selectedControl && !active && !byLearning;
+    if (scope.value && scope.value !== 'all') {
+      tiers.forEach((tier, index) => {
+        if (resultScopes[index] !== scope.value) tier.length = 0;
+      });
+    }
+    const count = active ? tiers.reduce((total, tier) => total + tier.length, 0)
+      : commandHits + (byLearning ? referenceCount : 0);
+    status.textContent = count === 0
+      ? 'No results with the current filters.'
+      : active || byLearning ? (count === 1 ? '1 result' : count + ' results') : count + ' shortcuts';
+    renderResults(tiers, terms);
+    if (reading) exposeTarget(reading);
+  }
+
+  function updateSearchControls() {
+    pinnedBanner.hidden = !pinnedQuery;
+    if (pinnedQuery) {
+      const label = 'Pinned: ' + pinnedQuery;
+      if (pinnedLabel.textContent !== label) pinnedLabel.textContent = label;
+    }
+    reset.hidden = !search.value && (Boolean(pinnedQuery) || !selectedControl);
+    reset.setAttribute('aria-label', pinnedQuery ? 'Clear search field' : 'Clear search and control filter');
+    pin.disabled = !words(search.value).length || search.value.trim() === pinnedQuery;
   }
 
   function setControl(value) {
@@ -1161,36 +1417,98 @@ details[hidden] + .personal-notes, .personal-notes:empty { display:none; }
 
   function clearSearch() {
     search.value = '';
+    if (pinnedQuery) {
+      updateSearchControls();
+      return;
+    }
+    reading = null;
     setControl('');
   }
 
-  function revealHashTarget() {
-    let target;
-    try {
-      target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    } catch {
-      return;
-    }
-    window.cirklonView?.(location.hash);
+  function exposeTarget({id, whole}) {
+    const target = document.getElementById(id);
     if (!target) return;
-    if (target.closest('[hidden]')) clearSearch();
+    if (whole || target.closest('[hidden]')) {
+      target.querySelectorAll('.group[hidden], .cmd[hidden], .reference-item[hidden], .aux-group[hidden], tr[hidden]')
+        .forEach(node => {
+          if (node.matches('.cmd, .reference-item, .aux-group') && !matchesLearning(node.id)) return;
+          if (node.matches('.group') && learningActive() &&
+              ![...node.querySelectorAll('.cmd')].some(entry => matchesLearning(entry.id))) return;
+          const tableSection = node.matches('tr') && node.closest('.aux-group, .reference-item');
+          if (tableSection && !matchesLearning(tableSection.id)) return;
+          for (let ancestor = node; ancestor && ancestor !== target; ancestor = ancestor.parentElement) {
+            ancestor.hidden = false;
+          }
+        });
+    }
     for (let node = target; node; node = node.parentElement) {
+      node.hidden = false;
       if (node instanceof HTMLDetailsElement) node.open = true;
     }
-    if (target !== document.body) target.scrollIntoView();
+    return target;
   }
 
   window.cirklonSearch = {
-    capture: () => ({text: search.value, control: selectedControl}),
-    restore: ({text, control}) => {
+    capture: () => ({text:search.value, control:selectedControl, pinnedQuery, scope:scope.value,
+      learning:learningFilter.value, reading}),
+    restore: ({text, control, pinnedQuery:query = '', scope:filter = 'all', learning = 'all', reading:target = null}) => {
       search.value = text;
+      pinnedQuery = query;
+      scope.value = filter;
+      learningFilter.value = learning;
+      reading = target;
       setControl(control);
-    }
+    },
+    reveal: (id, {whole = false, resetLive = false} = {}) => {
+      if (resetLive && !pinnedQuery) clearSearch();
+      reading = {id, whole};
+      applyFilters();
+    },
+    connectLearning: lookup => {
+      markFor = lookup;
+      if (learningActive()) applyFilters();
+    },
+    refreshLearning: () => {
+      if (!learningActive()) return;
+      reading = null;
+      applyFilters();
+    },
   };
 
-  search.addEventListener('input', applyFilters);
-  document.getElementById('search-form').addEventListener('submit', event => event.preventDefault());
+  search.addEventListener('input', () => {
+    if (pinnedQuery) updateSearchControls();
+    else {
+      reading = null;
+      applyFilters();
+    }
+  });
+  scope.addEventListener('change', () => {
+    reading = null;
+    applyFilters();
+  });
+  learningFilter.addEventListener('change', () => {
+    reading = null;
+    applyFilters();
+  });
+  document.getElementById('search-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const query = search.value.trim();
+    if (!words(query).length) return;
+    pinnedQuery = query;
+    reading = null;
+    applyFilters();
+    if (status.closest('[hidden]')) window.cirklonNavigate?.(status.id);
+    else status.scrollIntoView({block:'start', behavior:'instant'});
+  });
+  unpin.addEventListener('click', () => {
+    search.value ||= pinnedQuery;
+    pinnedQuery = '';
+    reading = null;
+    applyFilters();
+    search.focus({preventScroll:true});
+  });
   controls.forEach(button => button.addEventListener('click', () => {
+    reading = null;
     setControl(selectedControl === button.value ? '' : button.value);
   }));
   reset.addEventListener('click', () => {
@@ -1210,17 +1528,12 @@ details[hidden] + .personal-notes, .personal-notes:empty { display:none; }
     }
     if (event.key === 'Escape' && event.target === search) {
       event.preventDefault();
-      clearSearch();
+      search.value = '';
+      if (pinnedQuery) updateSearchControls();
+      else clearSearch();
     }
   });
-  document.addEventListener('click', event => {
-    const link = event.target.closest('a[href^="#"]');
-    if (!link || link.hash.length < 2) return;
-    if (link.closest('.sidebar, .toolbar') && (selectedControl || search.value.trim())) clearSearch();
-    if (link.hash === location.hash) requestAnimationFrame(revealHashTarget);
-  });
-  addEventListener('hashchange', revealHashTarget);
-  if (location.hash) requestAnimationFrame(revealHashTarget);
+  updateSearchControls();
 })();
 
 </script>
@@ -1415,6 +1728,7 @@ details[hidden] + .personal-notes, .personal-notes:empty { display:none; }
     if (item) renderItem(item);
     save();
     renderOverview();
+    window.cirklonSearch.refreshLearning();
     return true;
   }
 
@@ -1584,6 +1898,7 @@ details[hidden] + .personal-notes, .personal-notes:empty { display:none; }
     save();
     renderItem(item);
     renderOverview();
+    window.cirklonSearch.refreshLearning();
   }
 
   const markButtons = [
@@ -1678,6 +1993,7 @@ details[hidden] + .personal-notes, .personal-notes:empty { display:none; }
       nodes.forEach(renderItem);
       renderOverview();
       save();
+      window.cirklonSearch.refreshLearning();
     } catch (error) {
       notice('Import cancelled. ' + error.message);
     }
@@ -1755,43 +2071,120 @@ details[hidden] + .personal-notes, .personal-notes:empty { display:none; }
     if (learning) learningJump.setAttribute('aria-current', 'page');
     else learningJump.removeAttribute('aria-current');
   }
-  window.cirklonView = showView;
-  showView(location.hash);
-  if (!learningView.hidden) requestAnimationFrame(() => byId(location.hash.slice(1))?.scrollIntoView());
-
-  const previous = [];
-  const following = [];
   const back = byId('jump-back');
   const forward = byId('jump-forward');
-  const position = () => ({hash:location.hash, y:scrollY, search:window.cirklonSearch.capture(),
-    learning:learningFields.map(id => byId(id).value)});
-  function syncHistory() {
-    back.disabled = !previous.length;
-    forward.disabled = !following.length;
+  const search = window.cirklonSearch;
+  search.connectLearning(id => marks.get(id));
+  const sections = [...referenceView.querySelectorAll('details')].filter(node => !node.closest('.personal-notes'));
+  const positions = new Map();
+  const first = history.state?.cirklon ?? 0;
+  let current = first;
+  let end = first;
+  let moving = false;
+  history.scrollRestoration = 'manual';
+
+  function position() {
+    return {
+      x:scrollX, y:scrollY, sidebar:document.querySelector('.sidebar').scrollTop,
+      search:search.capture(), learning:learningFields.map(id => byId(id).value),
+      open:sections.flatMap((node, i) => node.open ? [i] : [])
+    };
   }
+
+  function syncHistory() {
+    back.disabled = moving || current === first;
+    forward.disabled = moving || current === end;
+  }
+
+  function restore(saved) {
+    showView(location.hash);
+    search.restore(saved.search);
+    const open = new Set(saved.open);
+    sections.forEach((node, i) => { node.open = open.has(i); });
+    learningFields.forEach((id, i) => { byId(id).value = saved.learning[i]; });
+    renderOverview();
+    document.querySelector('.sidebar').scrollTop = saved.sidebar;
+    window.scrollTo({left:saved.x, top:saved.y, behavior:'instant'});
+  }
+
+  function reveal(target, options) {
+    showView(location.hash);
+    if (!target) return;
+    search.reveal(target.id, options);
+    if (target === document.body) window.scrollTo({top:0, behavior:'instant'});
+    else target.scrollIntoView({block:'start', behavior:'instant'});
+  }
+
+  function navigate(target, options) {
+    const saved = position();
+    positions.set(current, saved);
+    history.replaceState({cirklon:current, position:saved}, '');
+    history.pushState({cirklon:current + 1}, '', '#' + encodeURIComponent(target.id));
+    current++;
+    end = current;
+    for (const index of positions.keys()) {
+      if (index >= current) positions.delete(index);
+    }
+    reveal(target, options);
+    syncHistory();
+  }
+
+  function hashTarget(hash) {
+    try { return byId(decodeURIComponent(hash.slice(1))); }
+    catch { return null; }
+  }
+
+  window.cirklonNavigate = id => navigate(byId(id));
   document.addEventListener('click', event => {
     const link = event.target.closest('a[href^="#"]');
-    if (!link || !byId(link.hash.slice(1)) || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    previous.push(position());
-    following.length = 0;
-    syncHistory();
-  }, true);
+    if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
+        event.shiftKey || event.altKey || link.target || link.hasAttribute('download')) return;
+    const target = hashTarget(link.hash);
+    if (!target) return;
+    event.preventDefault();
+    navigate(target, {
+      whole:link.hasAttribute('data-search-heading'),
+      resetLive:Boolean(link.closest('.sidebar, .toolbar'))
+    });
+  });
 
-  function jump(stack, other) {
-    if (!stack.length) return;
-    other.push(position());
-    const locationBefore = stack.pop();
-    try { history.replaceState(null, '', locationBefore.hash || location.pathname + location.search); }
-    catch { /* The scroll position still works in restricted file previews. */ }
-    showView(locationBefore.hash);
-    window.cirklonSearch.restore(locationBefore.search);
-    learningFields.forEach((id, i) => { byId(id).value = locationBefore.learning[i]; });
-    renderOverview();
-    window.scrollTo({top:locationBefore.y, behavior:'instant'});
+  function move(delta) {
+    if (moving) return;
+    positions.set(current, position());
+    moving = true;
     syncHistory();
+    history.go(delta);
   }
-  back.addEventListener('click', () => jump(previous, following));
-  forward.addEventListener('click', () => jump(following, previous));
+  back.addEventListener('click', () => move(-1));
+  forward.addEventListener('click', () => move(1));
+  addEventListener('popstate', event => {
+    if (!moving) positions.set(current, position());
+    moving = false;
+    const next = event.state?.cirklon;
+    if (next === undefined) {
+      // The address bar can also open a fragment directly.
+      current++;
+      end = current;
+      positions.delete(current);
+      history.replaceState({cirklon:current}, '');
+      reveal(hashTarget(location.hash));
+    } else {
+      current = next;
+      end = Math.max(end, current);
+      const saved = positions.get(current) || event.state.position;
+      if (saved) restore(saved);
+      else reveal(hashTarget(location.hash));
+    }
+    syncHistory();
+  });
+
+  if (history.state?.position) restore(history.state.position);
+  else {
+    history.replaceState({cirklon:current}, '');
+    showView(location.hash);
+    if (location.hash) requestAnimationFrame(() => reveal(hashTarget(location.hash)));
+  }
+  syncHistory();
 })();
 
 </script>
