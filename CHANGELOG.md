@@ -1,5 +1,18 @@
 # Änderungsprotokoll / Changelog
 
+## 2026-12-09 · Relevantere Suche
+
+- Suchen nach Bedienelementen zeigen passende Tastenkombinationen zuerst. Bei Bedienaufgaben stehen passende Befehle vor Abschnitts- und Detailtreffern.
+- Gängige deutsche Zusammensetzungen, englische Varianten und typische Bedienformulierungen sind suchbar. Die Beschreibungen zum Duplizieren in P3 und CK zeigen konkret, wie die Patternlänge mit dem Inhalt wächst.
+- Anführungszeichen suchen eine genaue, groß-/kleinschreibungsunabhängige Phrase. Ein vorangestelltes Minus schließt ein Wort oder eine Phrase aus.
+
+## 2026-12-03 · Tabellenzeilen und Lernstand
+
+- Jede Tabellenzeile in **Nachschlagen** hat eigene Aktionen für Notizen, erneutes Ausprobieren, Favoriten und erfolgreiche Tests. Lernfilter berücksichtigen Zeilen unabhängig von der Markierung des übergeordneten Abschnitts.
+- **Nach Untermenü** ist die Standardansicht des Lernstands. Gespeicherte Einträge erscheinen in der Originalreihenfolge und Hierarchie. Bei Tabellen bleiben die Originalspalten erhalten.
+- Rote, gelbe und grüne Aktionen entfernen die jeweilige Markierung. **Alles entfernen** löscht nach Bestätigung sämtliche Notizen und Lernmarkierungen eines Eintrags. Der Reset wird in JSON-Backups übernommen.
+- Die neuen Tabellenzeilen haben dieselben IDs in beiden Sprachversionen. Bereits gespeicherte Einträge verwenden ihre bisherigen IDs.
+
 ## 2026-12-03 · Lernfilter, Suche und Sprungverlauf
 
 ### Neu
